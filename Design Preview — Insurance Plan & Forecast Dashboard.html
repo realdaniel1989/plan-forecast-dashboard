@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Preview — Insurance Plan & Forecast Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ===================================
+     DESIGN SYSTEM TOKENS
+     Insurance Plan & Forecast Dashboard
+  =================================== */
+  :root {
+    --canvas: #F4F6F8;
+    --navy: #0C2340;
+    --navy-light: #1A3A5C;
+    --navy-border: #1E3A5F;
+    --card-bg: #FFFFFF;
+    --card-border: #E2E8F0;
+    --text-primary: #1A2332;
+    --text-muted: #64748B;
+    --text-label: #94A3B8;
+    --favorable: #16A34A;
+    --favorable-bg: #F0FDF4;
+    --favorable-border: #BBF7D0;
+    --unfavorable: #DC2626;
+    --unfavorable-bg: #FEF2F2;
+    --unfavorable-border: #FECACA;
+    --amber: #D97706;
+    --amber-bg: #FFFBEB;
+    --amber-border: #FDE68A;
+    --plan-neutral: #94A3B8;
+    --accent-blue: #1D6EBB;
+    --accent-blue-light: #EFF6FF;
+    --white: #FFFFFF;
+    --font-display: 'Inter', 'Segoe UI', Arial, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+  }
+
+  [data-theme="dark"] {
+    --canvas: #0A1628;
+    --navy: #1A3A5C;
+    --navy-light: #1E3A5F;
+    --card-bg: #0F2040;
+    --card-border: #1E3A5F;
+    --text-primary: #F0F4FF;
+    --text-muted: #8B9CBD;
+    --text-label: #64748B;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-display);
+    background: #1A2332;
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  /* Page chrome */
+  .page-header {
+    background: var(--navy);
+    border-radius: 8px 8px 0 0;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .page-header-title {
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .page-header-meta {
+    color: rgba(255,255,255,0.5);
+    font-size: 11px;
+  }
+
+  /* Dashboard canvas */
+  .dashboard-canvas {
+    background: var(--canvas);
+    border-radius: 0 0 8px 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Section bands */
+  .section-band {
+    background: var(--navy);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    margin-bottom: 10px;
+    border-radius: 2px;
+  }
+
+  /* Rows */
+  .row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  /* ===================================
+     RATIO KPI CARDS (2x height, oversized)
+  =================================== */
+  .kpi-ratio {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    padding: 16px 16px 14px;
+    min-height: 128px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-ratio::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi-ratio.unfavorable::before { background: var(--unfavorable); }
+  .kpi-ratio.favorable::before { background: var(--favorable); }
+  .kpi-ratio.amber::before { background: var(--amber); }
+  .kpi-ratio.neutral::before { background: var(--plan-neutral); }
+
+  .rag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    width: fit-content;
+  }
+  .rag-pill.red { background: var(--unfavorable-bg); color: var(--unfavorable); border: 1px solid var(--unfavorable-border); }
+  .rag-pill.green { background: var(--favorable-bg); color: var(--favorable); border: 1px solid var(--favorable-border); }
+  .rag-pill.amber { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .rag-pill.neutral-pill { background: #F8FAFC; color: #94A3B8; border: 1px solid #E2E8F0; }
+
+  .kpi-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .kpi-ratio-main {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .kpi-ratio-main.unfavorable { color: var(--unfavorable); }
+  .kpi-ratio-main.favorable { color: var(--favorable); }
+
+  .kpi-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .kpi-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .kpi-meta-label {
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--text-label);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .kpi-meta-value {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-variance {
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-variance.up { color: var(--unfavorable); }
+  .kpi-variance.down { color: var(--favorable); }
+  .kpi-variance.amber-var { color: var(--amber); }
+
+  /* ===================================
+     REVENUE CONTEXT CARDS (standard height)
+  =================================== */
+  .kpi-standard {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    padding: 12px 14px;
+    min-height: 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kpi-std-name {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .kpi-std-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .kpi-std-delta {
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-std-delta.pos { color: var(--favorable); }
+  .kpi-std-delta.neg { color: var(--unfavorable); }
+  .kpi-std-delta.flat { color: var(--plan-neutral); }
+
+  /* ===================================
+     COST ABSOLUTE CARDS
+  =================================== */
+  .kpi-cost {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .kpi-cost-name {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .kpi-cost-trio {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+  }
+  .kpi-cost-block {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .cost-label {
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--text-label);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .cost-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .cost-var {
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .cost-var.over { color: var(--unfavorable); }
+  .cost-var.under { color: var(--favorable); }
+  .cost-divider {
+    width: 1px;
+    height: 32px;
+    background: var(--card-border);
+    align-self: center;
+  }
+
+  /* ===================================
+     CHARTS
+  =================================== */
+  .chart-panel {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    padding: 14px;
+    min-height: 160px;
+  }
+  .chart-title {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .chart-legend {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .legend-line {
+    width: 16px;
+    height: 2px;
+    border-radius: 1px;
+  }
+
+  /* SVG chart */
+  .chart-svg { width: 100%; height: 120px; }
+
+  /* Waterfall panel */
+  .waterfall-panel {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    padding: 14px;
+  }
+
+  .waterfall-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .wf-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wf-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    width: 90px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .wf-bar-container {
+    flex: 1;
+    height: 14px;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .wf-bar {
+    height: 14px;
+    border-radius: 1px;
+    position: absolute;
+    left: 50%;
+  }
+  .wf-bar.over { background: var(--unfavorable); transform: translateX(0); }
+  .wf-bar.under { background: var(--favorable); transform: translateX(-100%); }
+  .wf-bar.neutral-bar { background: var(--accent-blue); transform: translateX(0); }
+  .wf-value {
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    width: 50px;
+    flex-shrink: 0;
+  }
+  .wf-value.over { color: var(--unfavorable); }
+  .wf-value.under { color: var(--favorable); }
+  .wf-value.neutral-val { color: var(--accent-blue); }
+  .wf-zero {
+    position: absolute;
+    left: 50%;
+    width: 1px;
+    height: 100%;
+    background: var(--card-border);
+  }
+  /* YoY waterfall: bars start from left (no zero-center) */
+  .wf-bar-left {
+    height: 14px;
+    border-radius: 1px;
+    position: absolute;
+    left: 0;
+    background: var(--accent-blue);
+  }
+
+  /* ===================================
+     FORWARD VIEW TABLE
+  =================================== */
+  .table-panel {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    overflow: hidden;
+    width: 100%;
+  }
+  .table-panel table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+  .table-panel thead tr {
+    background: var(--navy);
+    color: #FFFFFF;
+  }
+  .table-panel thead th {
+    padding: 8px 12px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: right;
+  }
+  .table-panel thead th:first-child { text-align: left; }
+  .table-panel tbody tr {
+    border-bottom: 1px solid var(--card-border);
+  }
+  .table-panel tbody tr:hover { background: #F8FAFC; }
+  .table-panel td {
+    padding: 8px 12px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    font-size: 11px;
+  }
+  .table-panel td:first-child {
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .table-panel td.favorable { color: var(--favorable); font-weight: 600; }
+  .table-panel td.unfavorable { color: var(--unfavorable); font-weight: 600; }
+  .table-panel td.plan { color: var(--plan-neutral); }
+  .table-panel td.amber-cell { color: var(--amber); font-weight: 600; }
+
+  /* ===================================
+     PREVIEW PAGE META
+  =================================== */
+  .preview-header {
+    text-align: center;
+    margin-bottom: 32px;
+    padding: 32px;
+    background: var(--navy);
+    border-radius: 8px;
+  }
+  .preview-header h1 {
+    color: #FFFFFF;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .preview-header p {
+    color: rgba(255,255,255,0.6);
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  /* Color swatches */
+  .swatch-section {
+    background: var(--navy);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .swatch-section h2 {
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .swatches {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+  }
+  .swatch-color {
+    width: 60px;
+    height: 60px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .swatch-name {
+    font-size: 9px;
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    font-weight: 500;
+  }
+  .swatch-hex {
+    font-size: 10px;
+    color: rgba(255,255,255,0.9);
+    font-family: var(--font-mono);
+  }
+
+  /* Typography section */
+  .type-section {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .type-section h2 {
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .type-specimen-row {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .type-specimen-row:last-child { border-bottom: none; }
+  .type-role {
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--text-label);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--navy);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--font-display);
+    cursor: pointer;
+    letter-spacing: 0.04em;
+  }
+
+  /* Dashboard wrapper */
+  .dashboard-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    border-radius: 8px;
+    margin-bottom: 32px;
+  }
+
+  /* Period slicer */
+  .period-slicer {
+    display: flex;
+    gap: 0;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    width: fit-content;
+  }
+  .period-btn {
+    padding: 6px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-right: 1px solid var(--card-border);
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+  }
+  .period-btn:last-child { border-right: none; }
+  .period-btn.active {
+    background: var(--navy);
+    color: #FFFFFF;
+  }
+
+  .max-width {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* Period content visibility */
+  .period-content {
+    display: none;
+    flex-direction: column;
+    gap: 0;
+  }
+  .period-content.active {
+    display: flex;
+  }
+</style>
+</head>
+<body>
+
+<!-- DESIGN SYSTEM PREVIEW HEADER -->
+<div class="max-width">
+<div class="preview-header">
+  <h1>Insurance Plan &amp; Forecast Dashboard</h1>
+  <p>Design System Preview — Industrial Authority theme, all 3 risks enabled</p>
+</div>
+
+<!-- COLOR PALETTE -->
+<div class="swatch-section">
+  <h2>Color System</h2>
+  <div class="swatches">
+    <div class="swatch">
+      <div class="swatch-color" style="background:#0C2340;"></div>
+      <div class="swatch-name">Navy</div>
+      <div class="swatch-hex">#0C2340</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#1D6EBB;"></div>
+      <div class="swatch-name">Accent Blue</div>
+      <div class="swatch-hex">#1D6EBB</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#F4F6F8;"></div>
+      <div class="swatch-name">Canvas</div>
+      <div class="swatch-hex">#F4F6F8</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#16A34A;"></div>
+      <div class="swatch-name">Favorable</div>
+      <div class="swatch-hex">#16A34A</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#DC2626;"></div>
+      <div class="swatch-name">Unfavorable</div>
+      <div class="swatch-hex">#DC2626</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#D97706;"></div>
+      <div class="swatch-name">Amber / At-risk</div>
+      <div class="swatch-hex">#D97706</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#94A3B8;"></div>
+      <div class="swatch-name">Plan / Neutral</div>
+      <div class="swatch-hex">#94A3B8</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#1A2332;"></div>
+      <div class="swatch-name">Text Primary</div>
+      <div class="swatch-hex">#1A2332</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#64748B;"></div>
+      <div class="swatch-name">Text Muted</div>
+      <div class="swatch-hex">#64748B</div>
+    </div>
+    <div class="swatch">
+      <div class="swatch-color" style="background:#E2E8F0;"></div>
+      <div class="swatch-name">Card Border</div>
+      <div class="swatch-hex">#E2E8F0</div>
+    </div>
+  </div>
+</div>
+
+<!-- TYPOGRAPHY -->
+<div class="type-section">
+  <h2>Typography — Segoe UI Family</h2>
+  <div class="type-specimen-row">
+    <div class="type-role">Page Title / Report Header</div>
+    <div style="font-size:24px;font-weight:700;color:#0C2340;letter-spacing:-0.01em;">Plan &amp; Forecast Dashboard — FY 2026</div>
+    <div style="font-size:11px;color:#94A3B8;margin-top:4px;">Segoe UI Semibold 24pt · #0C2340</div>
+  </div>
+  <div class="type-specimen-row">
+    <div class="type-role">Section Band Label</div>
+    <div style="font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#FFFFFF;background:#0C2340;padding:6px 12px;border-radius:2px;display:inline-block;">RATIO STORY</div>
+    <div style="font-size:11px;color:#94A3B8;margin-top:8px;">Segoe UI Bold 10pt · Uppercase · Letter-spacing 0.12em · white on #0C2340</div>
+  </div>
+  <div class="type-specimen-row">
+    <div class="type-role">KPI Ratio Value (Primary Metric)</div>
+    <div style="font-size:32px;font-weight:700;color:#DC2626;font-variant-numeric:tabular-nums;letter-spacing:-0.01em;line-height:1;">12.4%</div>
+    <div style="font-size:11px;color:#94A3B8;margin-top:4px;">Segoe UI Bold 32pt · tabular-nums · #DC2626 unfavorable</div>
+  </div>
+  <div class="type-specimen-row">
+    <div class="type-role">KPI Standard Value</div>
+    <div style="font-size:20px;font-weight:700;color:#1A2332;font-variant-numeric:tabular-nums;">$42.1M</div>
+    <div style="font-size:11px;color:#94A3B8;margin-top:4px;">Segoe UI Bold 20pt · tabular-nums · #1A2332</div>
+  </div>
+  <div class="type-specimen-row">
+    <div class="type-role">Table / Data Body</div>
+    <div style="font-size:11px;color:#1A2332;font-variant-numeric:tabular-nums;">SDC — Sales Distribution Cost &nbsp;&nbsp; $18.4M &nbsp;&nbsp; $17.2M &nbsp;&nbsp; +$1.2M &nbsp;&nbsp; +6.7%</div>
+    <div style="font-size:11px;color:#94A3B8;margin-top:4px;">Segoe UI Regular 11pt · tabular-nums · #1A2332</div>
+  </div>
+  <div class="type-specimen-row">
+    <div class="type-role">Metadata / Label</div>
+    <div style="font-size:9px;font-weight:600;color:#94A3B8;letter-spacing:0.08em;text-transform:uppercase;">PLAN TARGET · YTD JAN–MAR 2026</div>
+    <div style="font-size:11px;color:#94A3B8;margin-top:4px;">Segoe UI Semibold 9pt · Uppercase · #94A3B8</div>
+  </div>
+</div>
+</div>
+
+<!-- ============================================================
+     FULL DASHBOARD MOCKUP — Executive Summary Page
+============================================================ -->
+<div class="dashboard-wrapper">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-title">Insurance Group — Plan &amp; Forecast Dashboard</div>
+    <div class="page-header-meta"><span id="header-meta">Executive Summary &nbsp;|&nbsp; YTD Jan–Mar 2026 &nbsp;|&nbsp; Refreshed: 2 Apr 2026</span></div>
+  </div>
+
+  <!-- Dashboard Canvas -->
+  <div class="dashboard-canvas">
+
+    <!-- Period Slicer -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="period-slicer">
+        <button class="period-btn active" data-period="ytd">YTD 2026</button>
+        <button class="period-btn" data-period="fy">Full Year 2026</button>
+        <button class="period-btn" data-period="yoy">2025 vs 2026</button>
+      </div>
+      <div id="period-note" style="font-size:10px;color:#94A3B8;font-weight:500;">3 months of actuals (Jan–Mar 2026)</div>
+    </div>
+
+    <!-- =====================================================
+         YTD 2026 CONTENT
+    ====================================================== -->
+    <div id="content-ytd" class="period-content active">
+
+      <!-- SECTION: RATIO STORY -->
+      <div class="section-band">RATIO STORY — Cost Efficiency vs Plan</div>
+
+      <!-- ROW 1: Ratio KPI cards -->
+      <div class="row">
+
+        <!-- SDC/APE — UNFAVORABLE -->
+        <div class="kpi-ratio unfavorable">
+          <div class="rag-pill red">● ABOVE PLAN</div>
+          <div class="kpi-name">SDC / APE</div>
+          <div class="kpi-ratio-main unfavorable">12.4%</div>
+          <div class="kpi-meta-row">
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Plan</div>
+              <div class="kpi-meta-value">11.6%</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Variance</div>
+              <div class="kpi-variance up">+0.8 pp</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Prior Year</div>
+              <div class="kpi-meta-value">12.1%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SRE/APE — FAVORABLE -->
+        <div class="kpi-ratio favorable">
+          <div class="rag-pill green">● BELOW PLAN</div>
+          <div class="kpi-name">SRE / APE</div>
+          <div class="kpi-ratio-main favorable">8.1%</div>
+          <div class="kpi-meta-row">
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Plan</div>
+              <div class="kpi-meta-value">8.3%</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Variance</div>
+              <div class="kpi-variance down">−0.2 pp</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Prior Year</div>
+              <div class="kpi-meta-value">8.7%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MRE/WRP — AMBER -->
+        <div class="kpi-ratio amber">
+          <div class="rag-pill amber">● AT RISK</div>
+          <div class="kpi-name">MRE / WRP</div>
+          <div class="kpi-ratio-main" style="color:#D97706;">5.2%</div>
+          <div class="kpi-meta-row">
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Plan</div>
+              <div class="kpi-meta-value">5.0%</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Variance</div>
+              <div class="kpi-variance up">+0.2 pp</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Prior Year</div>
+              <div class="kpi-meta-value">5.4%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total Cost/WRP — UNFAVORABLE -->
+        <div class="kpi-ratio unfavorable">
+          <div class="rag-pill red">● ABOVE PLAN</div>
+          <div class="kpi-name">Total Cost / WRP</div>
+          <div class="kpi-ratio-main unfavorable">22.8%</div>
+          <div class="kpi-meta-row">
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Plan</div>
+              <div class="kpi-meta-value">21.9%</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Variance</div>
+              <div class="kpi-variance up">+0.9 pp</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Prior Year</div>
+              <div class="kpi-meta-value">22.5%</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /ROW 1 -->
+
+      <!-- SECTION: REVENUE CONTEXT -->
+      <div class="section-band">REVENUE CONTEXT — Denominator Reference</div>
+
+      <!-- ROW 2: Revenue context cards -->
+      <div class="row">
+        <div class="kpi-standard">
+          <div class="kpi-std-name">APE — Annual Premium Equivalent</div>
+          <div class="kpi-std-value">$42.1M</div>
+          <div class="kpi-std-delta neg">−3.4% vs Plan ($43.6M)</div>
+        </div>
+        <div class="kpi-standard">
+          <div class="kpi-std-name">NBP — New Business Premium</div>
+          <div class="kpi-std-value">$18.6M</div>
+          <div class="kpi-std-delta pos">+1.1% vs Plan ($18.4M)</div>
+        </div>
+        <div class="kpi-standard">
+          <div class="kpi-std-name">WRP — Written Regular Premium</div>
+          <div class="kpi-std-value">$210.3M</div>
+          <div class="kpi-std-delta flat">±0% vs Plan ($210.5M)</div>
+        </div>
+        <div class="kpi-standard" style="background:#FEF2F2;border-color:#FECACA;">
+          <div class="kpi-std-name" style="color:#DC2626;">REVENUE ACTUALS PENDING</div>
+          <div style="font-size:11px;color:#DC2626;font-weight:500;margin-top:4px;">Finance file required</div>
+          <div style="font-size:10px;color:#94A3B8;margin-top:2px;">See TODO-1 in TODOS.md</div>
+        </div>
+      </div><!-- /ROW 2 -->
+
+      <!-- SECTION: ABSOLUTE COSTS -->
+      <div class="section-band">ABSOLUTE COSTS — Actual vs Plan</div>
+
+      <!-- ROW 3: Absolute cost KPI cards -->
+      <div class="row">
+        <div class="kpi-cost">
+          <div class="kpi-cost-name">Total Cost</div>
+          <div class="kpi-cost-trio">
+            <div class="kpi-cost-block">
+              <div class="cost-label">Actual</div>
+              <div class="cost-value">$48.0M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Plan</div>
+              <div class="cost-value" style="color:#94A3B8;">$46.1M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Variance</div>
+              <div class="cost-var over">+$1.9M</div>
+              <div class="cost-var over" style="font-size:10px;">+4.1%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-cost">
+          <div class="kpi-cost-name">SDC — Sales Distribution Cost</div>
+          <div class="kpi-cost-trio">
+            <div class="kpi-cost-block">
+              <div class="cost-label">Actual</div>
+              <div class="cost-value">$18.4M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Plan</div>
+              <div class="cost-value" style="color:#94A3B8;">$17.2M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Variance</div>
+              <div class="cost-var over">+$1.2M</div>
+              <div class="cost-var over" style="font-size:10px;">+6.7%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-cost">
+          <div class="kpi-cost-name">SRE — Sales Related Expenses</div>
+          <div class="kpi-cost-trio">
+            <div class="kpi-cost-block">
+              <div class="cost-label">Actual</div>
+              <div class="cost-value">$12.0M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Plan</div>
+              <div class="cost-value" style="color:#94A3B8;">$12.4M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Variance</div>
+              <div class="cost-var under">−$0.4M</div>
+              <div class="cost-var under" style="font-size:10px;">−3.3%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-cost">
+          <div class="kpi-cost-name">MRE — Management Related Expenses</div>
+          <div class="kpi-cost-trio">
+            <div class="kpi-cost-block">
+              <div class="cost-label">Actual</div>
+              <div class="cost-value">$10.9M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Plan</div>
+              <div class="cost-value" style="color:#94A3B8;">$10.5M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Variance</div>
+              <div class="cost-var over">+$0.4M</div>
+              <div class="cost-var over" style="font-size:10px;">+3.8%</div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /ROW 3 -->
+
+      <!-- SECTION: TREND -->
+      <div class="section-band">TREND — Monthly SDC &amp; SRE Ratios vs Plan</div>
+
+      <!-- ROW 4: Charts -->
+      <div class="row">
+        <div class="chart-panel" style="flex:2;">
+          <div class="chart-title">SDC/APE and SRE/APE Ratios — Monthly Actual vs Plan (Jan–Mar Actual, Apr–Dec Forecast)</div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#DC2626;"></div>SDC/APE Actual</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#DC2626;opacity:0.4;"></div>SDC/APE Forecast</div>
+            <div class="legend-item"><div class="legend-line" style="background:#94A3B8;"></div>SDC Plan</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#1D6EBB;"></div>SRE/APE Actual</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#1D6EBB;opacity:0.4;"></div>SRE/APE Forecast</div>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 600 120" preserveAspectRatio="none">
+            <line x1="0" y1="30" x2="600" y2="30" stroke="#E2E8F0" stroke-width="1"/>
+            <line x1="0" y1="60" x2="600" y2="60" stroke="#E2E8F0" stroke-width="1"/>
+            <line x1="0" y1="90" x2="600" y2="90" stroke="#E2E8F0" stroke-width="1"/>
+            <text x="0" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">J</text>
+            <text x="45" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">F</text>
+            <text x="90" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">M</text>
+            <text x="135" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">A</text>
+            <text x="182" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">M</text>
+            <text x="228" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">J</text>
+            <text x="274" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">J</text>
+            <text x="320" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">A</text>
+            <text x="366" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">S</text>
+            <text x="412" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">O</text>
+            <text x="455" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">N</text>
+            <text x="500" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">D</text>
+            <line x1="135" y1="0" x2="135" y2="105" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4,3"/>
+            <text x="70" y="10" font-size="8" fill="#94A3B8" font-family="Inter, Segoe UI" text-anchor="middle">← ACTUALS</text>
+            <text x="320" y="10" font-size="8" fill="#94A3B8" font-family="Inter, Segoe UI" text-anchor="middle">FORECAST →</text>
+            <polyline points="0,50 600,50" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6,3" fill="none"/>
+            <polyline points="0,45 45,40 90,48" stroke="#DC2626" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="90,48 135,52 182,53 228,55 274,57 320,56 366,54 412,52 455,51 500,50 545,50" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3" fill="none" stroke-linecap="round"/>
+            <polyline points="0,75 600,75" stroke="#1D6EBB" stroke-width="1" stroke-dasharray="6,3" fill="none" opacity="0.4"/>
+            <polyline points="0,78 45,80 90,82" stroke="#1D6EBB" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="90,82 135,80 182,78 228,77 274,76 320,76 366,75 412,75 455,75 500,74 545,74" stroke="#1D6EBB" stroke-width="1.5" stroke-dasharray="5,3" fill="none" stroke-linecap="round" opacity="0.6"/>
+            <circle cx="0" cy="45" r="3" fill="#DC2626"/>
+            <circle cx="45" cy="40" r="3" fill="#DC2626"/>
+            <circle cx="90" cy="48" r="3" fill="#DC2626"/>
+            <circle cx="0" cy="78" r="3" fill="#1D6EBB"/>
+            <circle cx="45" cy="80" r="3" fill="#1D6EBB"/>
+            <circle cx="90" cy="82" r="3" fill="#1D6EBB"/>
+          </svg>
+        </div>
+
+        <div class="waterfall-panel" style="flex:1;">
+          <div class="chart-title">Cost Variance vs Plan — by Function</div>
+          <div style="font-size:9px;color:#94A3B8;margin-bottom:8px;font-weight:500;">YTD Jan–Mar 2026 · USD $M · Positive = Overspend</div>
+          <div class="waterfall-bars">
+            <div class="wf-row">
+              <div class="wf-label">Distribution</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar over" style="width:120px;"></div></div>
+              <div class="wf-value over">+$1.4M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">Technology</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar over" style="width:60px;"></div></div>
+              <div class="wf-value over">+$0.6M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">HR</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar over" style="width:30px;"></div></div>
+              <div class="wf-value over">+$0.3M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">Finance</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar under" style="width:20px;"></div></div>
+              <div class="wf-value under">−$0.2M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">Operations</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar under" style="width:15px;"></div></div>
+              <div class="wf-value under">−$0.1M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">Legal / Risk</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar under" style="width:12px;"></div></div>
+              <div class="wf-value under">−$0.1M</div>
+            </div>
+            <div class="wf-row" style="border-top:1px solid #E2E8F0;padding-top:6px;margin-top:2px;">
+              <div class="wf-label" style="font-weight:700;color:#1A2332;">Total</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar over" style="width:190px;border:2px solid #DC2626;background:rgba(220,38,38,0.15);"></div></div>
+              <div class="wf-value over" style="font-weight:700;">+$1.9M</div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /ROW 4 -->
+
+      <!-- SECTION: FORWARD VIEW -->
+      <div class="section-band">FORWARD VIEW — Full Year Outlook 2026</div>
+
+      <!-- ROW 5: Forward view table -->
+      <div class="table-panel">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:160px;">Metric</th>
+              <th>Actual (3M)</th>
+              <th>Forecast (9M)</th>
+              <th>Full Year Outlook</th>
+              <th>Plan FY 2026</th>
+              <th>Variance</th>
+              <th>Ratio Actual</th>
+              <th>Ratio Plan</th>
+              <th>Ratio Var (pp)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:#FEF2F2;">
+              <td>SDC</td>
+              <td>$18.4M</td>
+              <td>$53.2M</td>
+              <td style="font-weight:700;">$71.6M</td>
+              <td class="plan">$68.8M</td>
+              <td class="unfavorable">+$2.8M</td>
+              <td class="unfavorable">12.4%</td>
+              <td class="plan">11.6%</td>
+              <td class="unfavorable">+0.8 pp</td>
+            </tr>
+            <tr style="background:#F0FDF4;">
+              <td>SRE</td>
+              <td>$12.0M</td>
+              <td>$35.4M</td>
+              <td style="font-weight:700;">$47.4M</td>
+              <td class="plan">$49.6M</td>
+              <td class="favorable">−$2.2M</td>
+              <td class="favorable">8.1%</td>
+              <td class="plan">8.3%</td>
+              <td class="favorable">−0.2 pp</td>
+            </tr>
+            <tr>
+              <td>MRE</td>
+              <td>$10.9M</td>
+              <td>$30.8M</td>
+              <td style="font-weight:700;">$41.7M</td>
+              <td class="plan">$42.0M</td>
+              <td class="unfavorable">+$1.0M</td>
+              <td style="color:#D97706;font-weight:600;">5.2%</td>
+              <td class="plan">5.0%</td>
+              <td style="color:#D97706;font-weight:600;">+0.2 pp</td>
+            </tr>
+            <tr style="border-top:2px solid #0C2340;">
+              <td style="font-weight:700;">Total Cost</td>
+              <td style="font-weight:700;">$48.0M</td>
+              <td style="font-weight:700;">$135.8M</td>
+              <td style="font-weight:700;font-size:13px;">$183.8M</td>
+              <td class="plan" style="font-weight:600;">$179.8M</td>
+              <td class="unfavorable" style="font-weight:700;">+$4.0M</td>
+              <td class="unfavorable" style="font-weight:700;">22.8%</td>
+              <td class="plan" style="font-weight:600;">21.9%</td>
+              <td class="unfavorable" style="font-weight:700;">+0.9 pp</td>
+            </tr>
+          </tbody>
+        </table>
+      </div><!-- /ROW 5 -->
+
+      <div style="margin-top:12px;font-size:10px;color:#94A3B8;text-align:right;">
+        Note: Revenue actuals (APE/NBP/WRP) pending Finance delivery. Ratio measures use Plan revenue as denominator until actual file is received.
+      </div>
+
+    </div><!-- /content-ytd -->
+
+    <!-- =====================================================
+         FULL YEAR 2026 CONTENT
+    ====================================================== -->
+    <div id="content-fy" class="period-content">
+
+      <!-- SECTION: RATIO STORY FY -->
+      <div class="section-band">RATIO STORY — Full Year 2026 Outlook vs Plan</div>
+
+      <!-- ROW 1: Ratio KPI cards — FY projected -->
+      <div class="row">
+
+        <!-- SDC/APE FY — ABOVE PLAN -->
+        <div class="kpi-ratio unfavorable">
+          <div class="rag-pill red">● ABOVE PLAN</div>
+          <div class="kpi-name">SDC / APE</div>
+          <div class="kpi-ratio-main unfavorable">12.2%</div>
+          <div class="kpi-meta-row">
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Plan FY</div>
+              <div class="kpi-meta-value">11.6%</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Variance</div>
+              <div class="kpi-variance up">+0.6 pp</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">2025 FY</div>
+              <div class="kpi-meta-value">12.1%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SRE/APE FY — BELOW PLAN -->
+        <div class="kpi-ratio favorable">
+          <div class="rag-pill green">● BELOW PLAN</div>
+          <div class="kpi-name">SRE / APE</div>
+          <div class="kpi-ratio-main favorable">8.0%</div>
+          <div class="kpi-meta-row">
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Plan FY</div>
+              <div class="kpi-meta-value">8.3%</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Variance</div>
+              <div class="kpi-variance down">−0.3 pp</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">2025 FY</div>
+              <div class="kpi-meta-value">8.7%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MRE/WRP FY — AT RISK -->
+        <div class="kpi-ratio amber">
+          <div class="rag-pill amber">● AT RISK</div>
+          <div class="kpi-name">MRE / WRP</div>
+          <div class="kpi-ratio-main" style="color:#D97706;">5.1%</div>
+          <div class="kpi-meta-row">
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Plan FY</div>
+              <div class="kpi-meta-value">5.0%</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Variance</div>
+              <div class="kpi-variance up">+0.1 pp</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">2025 FY</div>
+              <div class="kpi-meta-value">5.4%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total Cost/WRP FY — ABOVE PLAN -->
+        <div class="kpi-ratio unfavorable">
+          <div class="rag-pill red">● ABOVE PLAN</div>
+          <div class="kpi-name">Total Cost / WRP</div>
+          <div class="kpi-ratio-main unfavorable">22.4%</div>
+          <div class="kpi-meta-row">
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Plan FY</div>
+              <div class="kpi-meta-value">21.9%</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">Variance</div>
+              <div class="kpi-variance up">+0.5 pp</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">2025 FY</div>
+              <div class="kpi-meta-value">22.0%</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /ROW 1 FY -->
+
+      <!-- SECTION: REVENUE CONTEXT FY -->
+      <div class="section-band">REVENUE CONTEXT — Full Year Plan Reference</div>
+
+      <!-- ROW 2: Revenue context cards FY -->
+      <div class="row">
+        <div class="kpi-standard">
+          <div class="kpi-std-name">APE — Annual Premium Equivalent</div>
+          <div class="kpi-std-value">$168.4M</div>
+          <div class="kpi-std-delta flat">Plan FY 2026 — actuals pending</div>
+        </div>
+        <div class="kpi-standard">
+          <div class="kpi-std-name">NBP — New Business Premium</div>
+          <div class="kpi-std-value">$74.4M</div>
+          <div class="kpi-std-delta flat">Plan FY 2026 — actuals pending</div>
+        </div>
+        <div class="kpi-standard">
+          <div class="kpi-std-name">WRP — Written Regular Premium</div>
+          <div class="kpi-std-value">$820.0M</div>
+          <div class="kpi-std-delta flat">Plan FY 2026 — actuals pending</div>
+        </div>
+        <div class="kpi-standard" style="background:#FEF2F2;border-color:#FECACA;">
+          <div class="kpi-std-name" style="color:#DC2626;">REVENUE ACTUALS PENDING</div>
+          <div style="font-size:11px;color:#DC2626;font-weight:500;margin-top:4px;">Finance file required</div>
+          <div style="font-size:10px;color:#94A3B8;margin-top:2px;">Ratios currently use Plan denominator</div>
+        </div>
+      </div><!-- /ROW 2 FY -->
+
+      <!-- SECTION: ABSOLUTE COSTS FY -->
+      <div class="section-band">ABSOLUTE COSTS — Full Year 2026 Outlook vs Plan</div>
+
+      <!-- ROW 3: Cost KPI cards FY -->
+      <div class="row">
+        <div class="kpi-cost">
+          <div class="kpi-cost-name">Total Cost</div>
+          <div class="kpi-cost-trio">
+            <div class="kpi-cost-block">
+              <div class="cost-label">FY Outlook</div>
+              <div class="cost-value">$183.8M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Plan FY</div>
+              <div class="cost-value" style="color:#94A3B8;">$179.8M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Variance</div>
+              <div class="cost-var over">+$4.0M</div>
+              <div class="cost-var over" style="font-size:10px;">+2.2%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-cost">
+          <div class="kpi-cost-name">SDC — Sales Distribution Cost</div>
+          <div class="kpi-cost-trio">
+            <div class="kpi-cost-block">
+              <div class="cost-label">FY Outlook</div>
+              <div class="cost-value">$71.6M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Plan FY</div>
+              <div class="cost-value" style="color:#94A3B8;">$68.8M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Variance</div>
+              <div class="cost-var over">+$2.8M</div>
+              <div class="cost-var over" style="font-size:10px;">+4.1%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-cost">
+          <div class="kpi-cost-name">SRE — Sales Related Expenses</div>
+          <div class="kpi-cost-trio">
+            <div class="kpi-cost-block">
+              <div class="cost-label">FY Outlook</div>
+              <div class="cost-value">$47.4M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Plan FY</div>
+              <div class="cost-value" style="color:#94A3B8;">$49.6M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Variance</div>
+              <div class="cost-var under">−$2.2M</div>
+              <div class="cost-var under" style="font-size:10px;">−4.4%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-cost">
+          <div class="kpi-cost-name">MRE — Management Related Expenses</div>
+          <div class="kpi-cost-trio">
+            <div class="kpi-cost-block">
+              <div class="cost-label">FY Outlook</div>
+              <div class="cost-value">$41.7M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Plan FY</div>
+              <div class="cost-value" style="color:#94A3B8;">$42.0M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">Variance</div>
+              <div class="cost-var under">−$0.3M</div>
+              <div class="cost-var under" style="font-size:10px;">−0.7%</div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /ROW 3 FY -->
+
+      <!-- SECTION: TREND FY -->
+      <div class="section-band">TREND — Monthly SDC &amp; SRE Ratios vs Plan (Full Year)</div>
+
+      <!-- ROW 4 FY: Same trend chart — shows Jan–Dec with actual + forecast -->
+      <div class="row">
+        <div class="chart-panel" style="flex:2;">
+          <div class="chart-title">SDC/APE and SRE/APE — Full Year 2026 (3M Actual + 9M Forecast vs Plan)</div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#DC2626;"></div>SDC/APE Actual</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#DC2626;opacity:0.4;"></div>SDC/APE Forecast</div>
+            <div class="legend-item"><div class="legend-line" style="background:#94A3B8;"></div>Plan</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#1D6EBB;"></div>SRE/APE Actual</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#1D6EBB;opacity:0.4;"></div>SRE/APE Forecast</div>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 600 120" preserveAspectRatio="none">
+            <line x1="0" y1="30" x2="600" y2="30" stroke="#E2E8F0" stroke-width="1"/>
+            <line x1="0" y1="60" x2="600" y2="60" stroke="#E2E8F0" stroke-width="1"/>
+            <line x1="0" y1="90" x2="600" y2="90" stroke="#E2E8F0" stroke-width="1"/>
+            <text x="0" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">J</text>
+            <text x="45" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">F</text>
+            <text x="90" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">M</text>
+            <text x="135" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">A</text>
+            <text x="182" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">M</text>
+            <text x="228" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">J</text>
+            <text x="274" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">J</text>
+            <text x="320" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">A</text>
+            <text x="366" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">S</text>
+            <text x="412" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">O</text>
+            <text x="455" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">N</text>
+            <text x="500" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">D</text>
+            <line x1="135" y1="0" x2="135" y2="105" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4,3"/>
+            <text x="70" y="10" font-size="8" fill="#94A3B8" font-family="Inter, Segoe UI" text-anchor="middle">← 3M ACTUAL</text>
+            <text x="370" y="10" font-size="8" fill="#94A3B8" font-family="Inter, Segoe UI" text-anchor="middle">9M FORECAST →</text>
+            <polyline points="0,50 600,50" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6,3" fill="none"/>
+            <polyline points="0,45 45,40 90,48" stroke="#DC2626" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="90,48 135,52 182,53 228,55 274,57 320,56 366,54 412,52 455,51 500,50 545,50" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3" fill="none" stroke-linecap="round"/>
+            <polyline points="0,75 600,75" stroke="#1D6EBB" stroke-width="1" stroke-dasharray="6,3" fill="none" opacity="0.4"/>
+            <polyline points="0,78 45,80 90,82" stroke="#1D6EBB" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="90,82 135,80 182,78 228,77 274,76 320,76 366,75 412,75 455,75 500,74 545,74" stroke="#1D6EBB" stroke-width="1.5" stroke-dasharray="5,3" fill="none" stroke-linecap="round" opacity="0.6"/>
+            <circle cx="0" cy="45" r="3" fill="#DC2626"/>
+            <circle cx="45" cy="40" r="3" fill="#DC2626"/>
+            <circle cx="90" cy="48" r="3" fill="#DC2626"/>
+            <circle cx="0" cy="78" r="3" fill="#1D6EBB"/>
+            <circle cx="45" cy="80" r="3" fill="#1D6EBB"/>
+            <circle cx="90" cy="82" r="3" fill="#1D6EBB"/>
+          </svg>
+        </div>
+
+        <div class="waterfall-panel" style="flex:1;">
+          <div class="chart-title">FY Outlook Cost Variance vs Plan — by Function</div>
+          <div style="font-size:9px;color:#94A3B8;margin-bottom:8px;font-weight:500;">Full Year 2026 · USD $M · Positive = Overspend vs Plan</div>
+          <div class="waterfall-bars">
+            <div class="wf-row">
+              <div class="wf-label">Distribution</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar over" style="width:120px;"></div></div>
+              <div class="wf-value over">+$3.0M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">Technology</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar over" style="width:50px;"></div></div>
+              <div class="wf-value over">+$1.2M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">HR</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar over" style="width:25px;"></div></div>
+              <div class="wf-value over">+$0.6M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">Finance</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar under" style="width:18px;"></div></div>
+              <div class="wf-value under">−$0.4M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">Operations</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar under" style="width:12px;"></div></div>
+              <div class="wf-value under">−$0.3M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">Legal / Risk</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar under" style="width:5px;"></div></div>
+              <div class="wf-value under">−$0.1M</div>
+            </div>
+            <div class="wf-row" style="border-top:1px solid #E2E8F0;padding-top:6px;margin-top:2px;">
+              <div class="wf-label" style="font-weight:700;color:#1A2332;">Total</div>
+              <div class="wf-bar-container"><div class="wf-zero"></div><div class="wf-bar over" style="width:170px;border:2px solid #DC2626;background:rgba(220,38,38,0.15);"></div></div>
+              <div class="wf-value over" style="font-weight:700;">+$4.0M</div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /ROW 4 FY -->
+
+      <!-- SECTION: BREAKDOWN FY -->
+      <div class="section-band">BREAKDOWN — 3-Month Actual + 9-Month Forecast</div>
+
+      <!-- ROW 5 FY: Breakdown table -->
+      <div class="table-panel">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:160px;">Metric</th>
+              <th>Actual (3M)</th>
+              <th>Forecast (9M)</th>
+              <th>FY Outlook</th>
+              <th>Plan FY 2026</th>
+              <th>Variance</th>
+              <th>Ratio (FY Proj)</th>
+              <th>Ratio Plan</th>
+              <th>pp Var</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:#FEF2F2;">
+              <td>SDC</td>
+              <td>$18.4M</td>
+              <td>$53.2M</td>
+              <td style="font-weight:700;">$71.6M</td>
+              <td class="plan">$68.8M</td>
+              <td class="unfavorable">+$2.8M</td>
+              <td class="unfavorable">12.2%</td>
+              <td class="plan">11.6%</td>
+              <td class="unfavorable">+0.6 pp</td>
+            </tr>
+            <tr style="background:#F0FDF4;">
+              <td>SRE</td>
+              <td>$12.0M</td>
+              <td>$35.4M</td>
+              <td style="font-weight:700;">$47.4M</td>
+              <td class="plan">$49.6M</td>
+              <td class="favorable">−$2.2M</td>
+              <td class="favorable">8.0%</td>
+              <td class="plan">8.3%</td>
+              <td class="favorable">−0.3 pp</td>
+            </tr>
+            <tr>
+              <td>MRE</td>
+              <td>$10.9M</td>
+              <td>$30.8M</td>
+              <td style="font-weight:700;">$41.7M</td>
+              <td class="plan">$42.0M</td>
+              <td class="unfavorable">+$1.0M</td>
+              <td style="color:#D97706;font-weight:600;">5.1%</td>
+              <td class="plan">5.0%</td>
+              <td style="color:#D97706;font-weight:600;">+0.1 pp</td>
+            </tr>
+            <tr style="border-top:2px solid #0C2340;">
+              <td style="font-weight:700;">Total Cost</td>
+              <td style="font-weight:700;">$48.0M</td>
+              <td style="font-weight:700;">$135.8M</td>
+              <td style="font-weight:700;font-size:13px;">$183.8M</td>
+              <td class="plan" style="font-weight:600;">$179.8M</td>
+              <td class="unfavorable" style="font-weight:700;">+$4.0M</td>
+              <td class="unfavorable" style="font-weight:700;">22.4%</td>
+              <td class="plan" style="font-weight:600;">21.9%</td>
+              <td class="unfavorable" style="font-weight:700;">+0.5 pp</td>
+            </tr>
+          </tbody>
+        </table>
+      </div><!-- /ROW 5 FY -->
+
+      <div style="margin-top:12px;font-size:10px;color:#94A3B8;text-align:right;">
+        FY Outlook = 3M Jan–Mar 2026 Actual + 9M Apr–Dec 2026 Forecast. Revenue actuals pending Finance delivery.
+      </div>
+
+    </div><!-- /content-fy -->
+
+    <!-- =====================================================
+         2025 vs 2026 CONTENT (Year-over-Year)
+    ====================================================== -->
+    <div id="content-yoy" class="period-content">
+
+      <!-- SECTION: RATIO STORY YoY -->
+      <div class="section-band">RATIO STORY — 2026 Full Year Outlook vs 2025 Full Year Actual</div>
+
+      <!-- ROW 1 YoY: Ratio cards comparing 2026 projected vs 2025 actual -->
+      <div class="row">
+
+        <!-- SDC/APE YoY — AMBER (slight deterioration) -->
+        <div class="kpi-ratio amber">
+          <div class="rag-pill amber">● SLIGHTLY WORSE</div>
+          <div class="kpi-name">SDC / APE — YoY</div>
+          <div class="kpi-ratio-main" style="color:#D97706;">12.2%</div>
+          <div class="kpi-meta-row">
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">2025 FY</div>
+              <div class="kpi-meta-value">12.1%</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">YoY Δ</div>
+              <div class="kpi-variance amber-var">+0.1 pp</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">2026 Plan</div>
+              <div class="kpi-meta-value">11.6%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SRE/APE YoY — GREEN (improvement) -->
+        <div class="kpi-ratio favorable">
+          <div class="rag-pill green">● IMPROVING</div>
+          <div class="kpi-name">SRE / APE — YoY</div>
+          <div class="kpi-ratio-main favorable">8.0%</div>
+          <div class="kpi-meta-row">
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">2025 FY</div>
+              <div class="kpi-meta-value">8.7%</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">YoY Δ</div>
+              <div class="kpi-variance down">−0.7 pp</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">2026 Plan</div>
+              <div class="kpi-meta-value">8.3%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MRE/WRP YoY — GREEN (improvement) -->
+        <div class="kpi-ratio favorable">
+          <div class="rag-pill green">● IMPROVING</div>
+          <div class="kpi-name">MRE / WRP — YoY</div>
+          <div class="kpi-ratio-main favorable">5.1%</div>
+          <div class="kpi-meta-row">
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">2025 FY</div>
+              <div class="kpi-meta-value">5.4%</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">YoY Δ</div>
+              <div class="kpi-variance down">−0.3 pp</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">2026 Plan</div>
+              <div class="kpi-meta-value">5.0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total Cost/WRP YoY — AMBER (slight deterioration) -->
+        <div class="kpi-ratio amber">
+          <div class="rag-pill amber">● SLIGHTLY WORSE</div>
+          <div class="kpi-name">Total Cost / WRP — YoY</div>
+          <div class="kpi-ratio-main" style="color:#D97706;">22.4%</div>
+          <div class="kpi-meta-row">
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">2025 FY</div>
+              <div class="kpi-meta-value">22.0%</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">YoY Δ</div>
+              <div class="kpi-variance amber-var">+0.4 pp</div>
+            </div>
+            <div class="kpi-meta-item">
+              <div class="kpi-meta-label">2026 Plan</div>
+              <div class="kpi-meta-value">21.9%</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /ROW 1 YoY -->
+
+      <!-- SECTION: REVENUE GROWTH YoY -->
+      <div class="section-band">REVENUE GROWTH — 2025 FY Actual vs 2026 Plan</div>
+
+      <!-- ROW 2 YoY: Revenue YoY cards -->
+      <div class="row">
+        <div class="kpi-standard">
+          <div class="kpi-std-name">APE — Annual Premium Equivalent</div>
+          <div class="kpi-std-value">$168.4M</div>
+          <div style="font-size:10px;color:#94A3B8;font-variant-numeric:tabular-nums;margin-top:2px;">2026 Plan vs $152.3M (2025 FY)</div>
+          <div class="kpi-std-delta pos">+$16.1M &nbsp;·&nbsp; +10.6% YoY</div>
+        </div>
+        <div class="kpi-standard">
+          <div class="kpi-std-name">NBP — New Business Premium</div>
+          <div class="kpi-std-value">$74.4M</div>
+          <div style="font-size:10px;color:#94A3B8;font-variant-numeric:tabular-nums;margin-top:2px;">2026 Plan vs $69.8M (2025 FY)</div>
+          <div class="kpi-std-delta pos">+$4.6M &nbsp;·&nbsp; +6.6% YoY</div>
+        </div>
+        <div class="kpi-standard">
+          <div class="kpi-std-name">WRP — Written Regular Premium</div>
+          <div class="kpi-std-value">$820.0M</div>
+          <div style="font-size:10px;color:#94A3B8;font-variant-numeric:tabular-nums;margin-top:2px;">2026 Plan vs $785.2M (2025 FY)</div>
+          <div class="kpi-std-delta pos">+$34.8M &nbsp;·&nbsp; +4.4% YoY</div>
+        </div>
+        <div class="kpi-standard" style="background:#FEF2F2;border-color:#FECACA;">
+          <div class="kpi-std-name" style="color:#DC2626;">REVENUE ACTUALS PENDING</div>
+          <div style="font-size:11px;color:#DC2626;font-weight:500;margin-top:4px;">2026 actual revenue unavailable</div>
+          <div style="font-size:10px;color:#94A3B8;margin-top:2px;">Using 2026 Plan as reference</div>
+        </div>
+      </div><!-- /ROW 2 YoY -->
+
+      <!-- SECTION: ABSOLUTE COSTS YoY -->
+      <div class="section-band">ABSOLUTE COSTS — 2025 FY vs 2026 Outlook</div>
+
+      <!-- ROW 3 YoY: Cost KPI cards with YoY framing -->
+      <div class="row">
+        <div class="kpi-cost">
+          <div class="kpi-cost-name">Total Cost</div>
+          <div class="kpi-cost-trio">
+            <div class="kpi-cost-block">
+              <div class="cost-label">2026 Outlook</div>
+              <div class="cost-value">$183.8M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">2025 FY</div>
+              <div class="cost-value" style="color:#94A3B8;">$172.5M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">YoY Δ</div>
+              <div class="cost-var over">+$11.3M</div>
+              <div class="cost-var over" style="font-size:10px;">+6.6%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-cost">
+          <div class="kpi-cost-name">SDC — Sales Distribution Cost</div>
+          <div class="kpi-cost-trio">
+            <div class="kpi-cost-block">
+              <div class="cost-label">2026 Outlook</div>
+              <div class="cost-value">$71.6M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">2025 FY</div>
+              <div class="cost-value" style="color:#94A3B8;">$67.2M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">YoY Δ</div>
+              <div class="cost-var over">+$4.4M</div>
+              <div class="cost-var over" style="font-size:10px;">+6.5%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-cost">
+          <div class="kpi-cost-name">SRE — Sales Related Expenses</div>
+          <div class="kpi-cost-trio">
+            <div class="kpi-cost-block">
+              <div class="cost-label">2026 Outlook</div>
+              <div class="cost-value">$47.4M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">2025 FY</div>
+              <div class="cost-value" style="color:#94A3B8;">$51.3M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">YoY Δ</div>
+              <div class="cost-var under">−$3.9M</div>
+              <div class="cost-var under" style="font-size:10px;">−7.6%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-cost">
+          <div class="kpi-cost-name">MRE — Management Related Expenses</div>
+          <div class="kpi-cost-trio">
+            <div class="kpi-cost-block">
+              <div class="cost-label">2026 Outlook</div>
+              <div class="cost-value">$41.7M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">2025 FY</div>
+              <div class="cost-value" style="color:#94A3B8;">$42.2M</div>
+            </div>
+            <div class="cost-divider"></div>
+            <div class="kpi-cost-block">
+              <div class="cost-label">YoY Δ</div>
+              <div class="cost-var under">−$0.5M</div>
+              <div class="cost-var under" style="font-size:10px;">−1.2%</div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /ROW 3 YoY -->
+
+      <!-- SECTION: TREND YoY -->
+      <div class="section-band">TREND — SDC &amp; SRE Ratios: 2025 Full Year Actual vs 2026 Actual/Forecast</div>
+
+      <!-- ROW 4 YoY: Comparison trend chart + nominal cost growth waterfall -->
+      <div class="row">
+        <div class="chart-panel" style="flex:2;">
+          <div class="chart-title">SDC/APE Ratio: 2025 Actual vs 2026 (Jan–Mar Actual, Apr–Dec Forecast)</div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#64748B;"></div>2025 SDC/APE (Full Year Actual)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#DC2626;"></div>2026 SDC/APE (Actual)</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#DC2626;opacity:0.4;"></div>2026 SDC/APE (Forecast)</div>
+            <div class="legend-item"><div class="legend-line" style="background:#94A3B8;"></div>2026 Plan</div>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 600 120" preserveAspectRatio="none">
+            <line x1="0" y1="30" x2="600" y2="30" stroke="#E2E8F0" stroke-width="1"/>
+            <line x1="0" y1="60" x2="600" y2="60" stroke="#E2E8F0" stroke-width="1"/>
+            <line x1="0" y1="90" x2="600" y2="90" stroke="#E2E8F0" stroke-width="1"/>
+            <text x="0" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">J</text>
+            <text x="45" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">F</text>
+            <text x="90" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">M</text>
+            <text x="135" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">A</text>
+            <text x="182" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">M</text>
+            <text x="228" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">J</text>
+            <text x="274" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">J</text>
+            <text x="320" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">A</text>
+            <text x="366" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">S</text>
+            <text x="412" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">O</text>
+            <text x="455" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">N</text>
+            <text x="500" y="118" font-size="9" fill="#94A3B8" font-family="Inter, Segoe UI">D</text>
+            <!-- Actuals divider for 2026 -->
+            <line x1="135" y1="0" x2="135" y2="105" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4,3"/>
+            <text x="68" y="10" font-size="8" fill="#94A3B8" font-family="Inter, Segoe UI" text-anchor="middle">2026 ← ACT</text>
+            <text x="340" y="10" font-size="8" fill="#94A3B8" font-family="Inter, Segoe UI" text-anchor="middle">2026 FORECAST →</text>
+            <!-- 2026 Plan line (dashed) -->
+            <polyline points="0,50 600,50" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6,3" fill="none"/>
+            <!-- 2025 SDC/APE full year (gray solid, ~12.1% average) -->
+            <polyline points="0,58 50,55 100,57 150,60 200,62 250,55 300,53 350,52 400,54 450,57 500,58 550,56" stroke="#64748B" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- 2026 SDC/APE actual (red solid, Jan-Mar) -->
+            <polyline points="0,45 50,40 100,48" stroke="#DC2626" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- 2026 SDC/APE forecast (red dashed, Apr-Dec) -->
+            <polyline points="100,48 150,52 200,53 250,55 300,57 350,56 400,54 450,52 500,51 550,50" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3" fill="none" stroke-linecap="round"/>
+            <!-- 2025 data points (gray) -->
+            <circle cx="0" cy="58" r="2.5" fill="#64748B"/>
+            <circle cx="50" cy="55" r="2.5" fill="#64748B"/>
+            <circle cx="100" cy="57" r="2.5" fill="#64748B"/>
+            <circle cx="150" cy="60" r="2.5" fill="#64748B"/>
+            <circle cx="200" cy="62" r="2.5" fill="#64748B"/>
+            <circle cx="250" cy="55" r="2.5" fill="#64748B"/>
+            <circle cx="300" cy="53" r="2.5" fill="#64748B"/>
+            <circle cx="350" cy="52" r="2.5" fill="#64748B"/>
+            <circle cx="400" cy="54" r="2.5" fill="#64748B"/>
+            <circle cx="450" cy="57" r="2.5" fill="#64748B"/>
+            <circle cx="500" cy="58" r="2.5" fill="#64748B"/>
+            <circle cx="550" cy="56" r="2.5" fill="#64748B"/>
+            <!-- 2026 actual data points (red) -->
+            <circle cx="0" cy="45" r="3" fill="#DC2626"/>
+            <circle cx="50" cy="40" r="3" fill="#DC2626"/>
+            <circle cx="100" cy="48" r="3" fill="#DC2626"/>
+          </svg>
+        </div>
+
+        <!-- YoY Nominal Cost Growth by Function -->
+        <div class="waterfall-panel" style="flex:1;">
+          <div class="chart-title">Nominal Cost Growth YoY — by Function</div>
+          <div style="font-size:9px;color:#94A3B8;margin-bottom:8px;font-weight:500;">2026 Outlook vs 2025 FY · USD $M · Growth shown in blue</div>
+          <div class="waterfall-bars">
+            <div class="wf-row">
+              <div class="wf-label">Distribution</div>
+              <div class="wf-bar-container" style="justify-content:flex-start;">
+                <div class="wf-bar-left" style="width:95px;"></div>
+              </div>
+              <div class="wf-value neutral-val">+$4.4M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">Technology</div>
+              <div class="wf-bar-container" style="justify-content:flex-start;">
+                <div class="wf-bar-left" style="width:60px;"></div>
+              </div>
+              <div class="wf-value neutral-val">+$2.8M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">HR</div>
+              <div class="wf-bar-container" style="justify-content:flex-start;">
+                <div class="wf-bar-left" style="width:45px;"></div>
+              </div>
+              <div class="wf-value neutral-val">+$2.1M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">Finance</div>
+              <div class="wf-bar-container" style="justify-content:flex-start;">
+                <div class="wf-bar-left" style="width:22px;"></div>
+              </div>
+              <div class="wf-value neutral-val">+$1.0M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">Operations</div>
+              <div class="wf-bar-container" style="justify-content:flex-start;">
+                <div class="wf-bar-left" style="width:11px;"></div>
+              </div>
+              <div class="wf-value neutral-val">+$0.5M</div>
+            </div>
+            <div class="wf-row">
+              <div class="wf-label">Legal / Risk</div>
+              <div class="wf-bar-container" style="justify-content:flex-start;">
+                <div class="wf-bar-left" style="width:11px;"></div>
+              </div>
+              <div class="wf-value neutral-val">+$0.5M</div>
+            </div>
+            <div class="wf-row" style="border-top:1px solid #E2E8F0;padding-top:6px;margin-top:2px;">
+              <div class="wf-label" style="font-weight:700;color:#1A2332;">Total</div>
+              <div class="wf-bar-container" style="justify-content:flex-start;">
+                <div class="wf-bar-left" style="width:244px;border:2px solid #1D6EBB;background:rgba(29,110,187,0.15);"></div>
+              </div>
+              <div class="wf-value neutral-val" style="font-weight:700;">+$11.3M</div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /ROW 4 YoY -->
+
+      <!-- SECTION: YoY SUMMARY TABLE -->
+      <div class="section-band">YEAR-OVER-YEAR SUMMARY</div>
+
+      <!-- ROW 5 YoY: YoY comparison table -->
+      <div class="table-panel">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:160px;">Metric</th>
+              <th>2025 FY Actual</th>
+              <th>2026 FY Outlook</th>
+              <th>YoY Change</th>
+              <th>YoY %</th>
+              <th>2026 Plan</th>
+              <th>vs Plan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>SDC</td>
+              <td class="plan">$67.2M</td>
+              <td style="font-weight:700;">$71.6M</td>
+              <td class="unfavorable">+$4.4M</td>
+              <td class="unfavorable">+6.5%</td>
+              <td class="plan">$68.8M</td>
+              <td class="unfavorable">+$2.8M</td>
+            </tr>
+            <tr>
+              <td>SRE</td>
+              <td class="plan">$51.3M</td>
+              <td style="font-weight:700;">$47.4M</td>
+              <td class="favorable">−$3.9M</td>
+              <td class="favorable">−7.6%</td>
+              <td class="plan">$49.6M</td>
+              <td class="favorable">−$2.2M</td>
+            </tr>
+            <tr>
+              <td>MRE</td>
+              <td class="plan">$42.2M</td>
+              <td style="font-weight:700;">$41.7M</td>
+              <td class="favorable">−$0.5M</td>
+              <td class="favorable">−1.2%</td>
+              <td class="plan">$42.0M</td>
+              <td class="favorable">−$0.3M</td>
+            </tr>
+            <tr style="border-top:2px solid #0C2340;">
+              <td style="font-weight:700;">Total Cost</td>
+              <td class="plan" style="font-weight:600;">$172.5M</td>
+              <td style="font-weight:700;font-size:13px;">$183.8M</td>
+              <td class="unfavorable" style="font-weight:700;">+$11.3M</td>
+              <td class="unfavorable" style="font-weight:700;">+6.6%</td>
+              <td class="plan" style="font-weight:600;">$179.8M</td>
+              <td class="unfavorable" style="font-weight:700;">+$4.0M</td>
+            </tr>
+            <!-- Ratio rows separator -->
+            <tr style="background:#F8FAFC;border-top:1px solid #CBD5E1;">
+              <td style="color:#64748B;font-style:italic;">SDC/APE Ratio</td>
+              <td style="color:#64748B;font-variant-numeric:tabular-nums;">12.1%</td>
+              <td style="font-weight:700;color:#D97706;">12.2%</td>
+              <td class="amber-cell">+0.1 pp</td>
+              <td class="plan">—</td>
+              <td class="plan">11.6%</td>
+              <td class="unfavorable">+0.6 pp</td>
+            </tr>
+            <tr style="background:#F8FAFC;">
+              <td style="color:#64748B;font-style:italic;">SRE/APE Ratio</td>
+              <td style="color:#64748B;font-variant-numeric:tabular-nums;">8.7%</td>
+              <td style="font-weight:700;color:#16A34A;">8.0%</td>
+              <td class="favorable">−0.7 pp</td>
+              <td class="plan">—</td>
+              <td class="plan">8.3%</td>
+              <td class="favorable">−0.3 pp</td>
+            </tr>
+            <tr style="background:#F8FAFC;">
+              <td style="color:#64748B;font-style:italic;">MRE/WRP Ratio</td>
+              <td style="color:#64748B;font-variant-numeric:tabular-nums;">5.4%</td>
+              <td style="font-weight:700;color:#16A34A;">5.1%</td>
+              <td class="favorable">−0.3 pp</td>
+              <td class="plan">—</td>
+              <td class="plan">5.0%</td>
+              <td class="amber-cell">+0.1 pp</td>
+            </tr>
+          </tbody>
+        </table>
+      </div><!-- /ROW 5 YoY -->
+
+      <div style="margin-top:12px;font-size:10px;color:#94A3B8;text-align:right;">
+        2025 FY = full year actuals. 2026 FY Outlook = 3M actual + 9M forecast. Revenue actuals pending Finance delivery. Cost growth context: premium base grew ~4–10% YoY.
+      </div>
+
+    </div><!-- /content-yoy -->
+
+  </div><!-- /dashboard-canvas -->
+</div><!-- /dashboard-wrapper -->
+
+<!-- COMPONENT PREVIEW — States and Variants -->
+<div class="max-width" style="margin-bottom:32px;">
+  <div class="type-section">
+    <h2>Component States — RAG Pill Variants</h2>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+      <div class="rag-pill red">● ABOVE PLAN</div>
+      <div class="rag-pill green">● BELOW PLAN</div>
+      <div class="rag-pill amber">● AT RISK</div>
+      <div class="rag-pill green">● IMPROVING</div>
+      <div class="rag-pill amber">● SLIGHTLY WORSE</div>
+      <div class="rag-pill neutral-pill">● ON PLAN</div>
+    </div>
+    <div class="type-role" style="margin-bottom:12px;">Plan view: cost ratio &gt; plan by &gt;0.5pp = RED. Within 0–0.5pp = AMBER. Below plan = GREEN.<br>YoY view: ratio deteriorated vs prior year = AMBER/RED. Improved = GREEN.</div>
+
+    <h2 style="margin-top:20px;">Button + Filter States</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;">
+      <button style="background:#0C2340;color:#FFFFFF;border:1px solid #0C2340;border-radius:3px;padding:8px 20px;font-size:12px;font-weight:600;font-family:Inter,sans-serif;cursor:pointer;letter-spacing:0.02em;">Primary Action</button>
+      <button style="background:transparent;color:#0C2340;border:1px solid #0C2340;border-radius:3px;padding:8px 20px;font-size:12px;font-weight:600;font-family:Inter,sans-serif;cursor:pointer;letter-spacing:0.02em;">Secondary</button>
+      <button style="background:transparent;color:#1D6EBB;border:1px solid #E2E8F0;border-radius:3px;padding:8px 20px;font-size:12px;font-weight:600;font-family:Inter,sans-serif;cursor:pointer;letter-spacing:0.02em;">Drill Through →</button>
+      <button style="background:transparent;color:#94A3B8;border:1px solid #E2E8F0;border-radius:3px;padding:8px 20px;font-size:12px;font-weight:500;font-family:Inter,sans-serif;cursor:not-allowed;letter-spacing:0.02em;" disabled>Disabled</button>
+    </div>
+  </div>
+
+  <!-- Power BI Theme JSON -->
+  <div style="background:#0A1628;border-radius:8px;padding:24px;margin-bottom:24px;">
+    <div style="color:rgba(255,255,255,0.6);font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">Power BI Theme JSON — Ready to import</div>
+    <pre style="color:#E0E7FF;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;line-height:1.6;overflow-x:auto;">{
+  "name": "Insurance-Plan-Forecast",
+  "dataColors": ["#1D6EBB","#16A34A","#DC2626","#D97706","#94A3B8","#0C2340","#64748B"],
+  "good": "#16A34A",
+  "neutral": "#94A3B8",
+  "bad": "#DC2626",
+  "maximum": "#16A34A",
+  "center": "#D97706",
+  "minimum": "#DC2626",
+  "null": "#E2E8F0",
+  "background": "#F4F6F8",
+  "foreground": "#1A2332",
+  "tableAccent": "#0C2340",
+  "visualStyles": {
+    "*": { "*": { "fontFamily": [{ "value": "Segoe UI" }] } },
+    "card": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#FFFFFF" }}, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#E2E8F0" }}}]
+      }
+    },
+    "slicer": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#FFFFFF" }}}]
+      }
+    }
+  }
+}</pre>
+  </div>
+</div>
+
+<!-- Theme toggle button -->
+<button class="theme-toggle">Switch to Dark Mode</button>
+
+<script>
+  // Period view switching
+  const periodMeta = {
+    ytd:  'Executive Summary \u00a0|\u00a0 YTD Jan\u2013Mar 2026 \u00a0|\u00a0 Refreshed: 2 Apr 2026',
+    fy:   'Executive Summary \u00a0|\u00a0 Full Year Outlook 2026 \u00a0|\u00a0 Refreshed: 2 Apr 2026',
+    yoy:  'Executive Summary \u00a0|\u00a0 2025 vs 2026 YoY Comparison \u00a0|\u00a0 Refreshed: 2 Apr 2026'
+  };
+  const periodNotes = {
+    ytd:  '3 months of actuals (Jan\u2013Mar 2026)',
+    fy:   'Full year outlook: 3M actual + 9M forecast',
+    yoy:  '2025 full year actual vs 2026 full year outlook'
+  };
+
+  document.querySelectorAll('.period-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var period = this.getAttribute('data-period');
+      document.querySelectorAll('.period-btn').forEach(function(b) { b.classList.remove('active'); });
+      this.classList.add('active');
+      document.querySelectorAll('.period-content').forEach(function(c) { c.style.display = 'none'; });
+      var content = document.getElementById('content-' + period);
+      if (content) { content.style.display = 'flex'; }
+      document.getElementById('header-meta').textContent = periodMeta[period] || '';
+      document.getElementById('period-note').textContent = periodNotes[period] || '';
+    });
+  });
+
+  // Theme toggle
+  document.querySelector('.theme-toggle').addEventListener('click', function() {
+    document.documentElement.toggleAttribute('data-theme');
+    this.textContent = document.documentElement.hasAttribute('data-theme') ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+  });
+</script>
+
+</body>
+</html>
